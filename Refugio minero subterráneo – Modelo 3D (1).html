@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refugio minero subterráneo 20 personas – Modelo 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1217;--pn:#171c23;--ln:#2a323d;--tx:#e6ebf0;--mu:#8d99a6;--cy:#38e0e8;--ye:#f2c53a;--rd:#ff6060;--gn:#3de27a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Barlow Semi Condensed",system-ui,sans-serif}
+body{display:grid;grid-template-columns:1fr 390px}
+#view{position:relative;min-height:0;overflow:hidden}#view canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;transform:translate(-50%,-50%);padding:1px 6px;background:#0e1217d0;border:1px solid var(--cy);color:var(--cy);font-size:11px;white-space:nowrap;pointer-events:none;border-radius:2px}
+.dim{border-color:var(--ye);color:var(--ye)}
+aside{background:var(--pn);border-left:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+header{padding:12px 14px 6px}h1{font-size:18px;margin:0;font-weight:600}header p{margin:2px 0 0;color:var(--mu);font-size:12px}
+nav{display:flex;border-bottom:1px solid var(--ln);padding:0 8px}
+nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:7px 8px;color:var(--mu)}
+nav button.on{color:var(--cy);border-color:var(--cy)}
+#tabs{overflow:auto;padding:10px 14px;flex:1;min-height:120px}
+.tab{display:none}.tab.on{display:block}
+button{font:inherit;color:var(--tx);background:#232a33;border:1px solid var(--ln);padding:4px 9px;border-radius:3px;cursor:pointer}
+button:hover{border-color:var(--cy)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+h3{font-size:12px;color:var(--mu);margin:12px 0 5px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:5px}
+.ck{display:flex;align-items:center;gap:7px;padding:2px 0}
+.f{display:grid;grid-template-columns:1fr 84px 34px;gap:6px;align-items:center;margin:3px 0}
+.f em{color:var(--mu);font-style:normal;font-size:12px}
+input[type=number],select{width:100%;background:#0e1217;color:var(--tx);border:1px solid var(--ln);padding:3px 5px;border-radius:3px;font:inherit}
+.out{border:1px solid var(--ln);border-radius:3px;padding:8px;margin-top:8px}
+.out div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}.out b{font-weight:600;text-align:right}
+.ok{color:var(--gn)}.wa{color:var(--ye)}.al{color:var(--rd)}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid var(--ln);padding:3px 4px;text-align:left;vertical-align:top}
+.note{color:var(--mu);font-size:12px;margin:6px 0}
+#info{border-top:1px solid var(--ln);padding:10px 14px;max-height:34%;overflow:auto;font-size:13px}
+#info b.t{color:var(--cy)}
+@media(max-width:860px){body{grid-template-columns:1fr;grid-template-rows:46% 54%}aside{border-left:0;border-top:1px solid var(--ln)}}
+</style></head><body>
+<div id="view"></div>
+<aside>
+<header><h1>Refugio minero subterráneo · 20 personas</h1><p>Modelo preliminar de visualización. Ningún valor está certificado.</p></header>
+<nav id="nav"></nav>
+<div id="tabs">
+<section class="tab on" id="t_m"></section><section class="tab" id="t_o"></section><section class="tab" id="t_e"></section><section class="tab" id="t_a"></section><section class="tab" id="t_q"></section><section class="tab" id="t_s"></section><section class="tab" id="t_k"></section>
+</div>
+<div id="info"><b class="t">Selecciona un componente</b><br>Haz clic en cualquier equipo del modelo para ver su ficha.</div>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id),v=id=>+$(id).value,wrap=$('view');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;wrap.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0e1217);S.fog=new THREE.FogExp2(0x0e1217,.02);
+const Cam=new THREE.PerspectiveCamera(38,1,.05,120),O=new THREE.OrbitControls(Cam,R.domElement);O.enableDamping=true;O.minDistance=.1;
+S.add(new THREE.HemisphereLight(0xb8c8d8,0x1a2028,.55));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(6,9,7);dl.castShadow=true;dl.shadow.mapSize.set(4096,4096);dl.shadow.bias=-.0004;Object.assign(dl.shadow.camera,{left:-12,right:12,top:8,bottom:-8,near:1,far:30});dl.shadow.camera.updateProjectionMatrix();S.add(dl);
+const IL=[-2,0,2].map(x=>{const p=new THREE.PointLight(0xfff1d6,.9,6,1.6);p.position.set(x,2.2,0);S.add(p);return p});
+const EM=[-2.5,2.6].map(x=>{const p=new THREE.PointLight(0xff2a1a,0,5,1.6);p.position.set(x,2.2,0);S.add(p);return p});
+const GL=[-8,0,8].map(x=>{const s=new THREE.SpotLight(0xffe2a8,1.1,16,1,.6,1.2);s.position.set(x,3.2,0);s.target.position.set(x,0,0);S.add(s);S.add(s.target);return s});
+{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#cfd8e0');gr.addColorStop(.5,'#6b7580');gr.addColorStop(1,'#14181d');g.fillStyle=gr;g.fillRect(0,0,4,128);const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide})));for(const x of[-6,0,6]){const b=new THREE.Mesh(new THREE.BoxGeometry(3,.1,1),new THREE.MeshBasicMaterial({color:new THREE.Color(5,5,5)}));b.position.set(x,9,0);es.add(b)}S.environment=new THREE.PMREMGenerator(R).fromScene(es,.04).texture}
+
+
+
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.35},o));
+function tex(f,w,h,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+const corr=tex((g,w,h)=>{g.fillStyle='#8c969e';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){g.fillStyle='#6f7981';g.fillRect(x,0,3,h);g.fillStyle='#a8b2ba';g.fillRect(x+3,0,1,h)}},64,64,[4,1]);
+const rock=tex((g,w,h)=>{g.fillStyle='#46433e';g.fillRect(0,0,w,h);for(let i=0;i<800;i++){const q=38+Math.random()*52|0;g.fillStyle='rgb('+(q+8)+','+(q+4)+','+q+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,2+Math.random()*7,0,7);g.fill()}},128,128,[14,3]);
+const plate=tex((g,w,h)=>{g.fillStyle='#4b5158';g.fillRect(0,0,w,h);g.strokeStyle='#8a929a';g.lineWidth=3;for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){g.beginPath();g.moveTo(x+2,y+2);g.lineTo(x+10,y+10);g.moveTo(x+10,y+2);g.lineTo(x+2,y+10);g.stroke()}},64,64,[3,5]);
+const stripe=tex((g,w,h)=>{g.fillStyle='#e8c010';g.fillRect(0,0,w,h);g.fillStyle='#111';for(let i=-64;i<64;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i+16,0);g.lineTo(i+80,64);g.lineTo(i+64,64);g.fill()}},64,64,[2,2]);
+const bx=(p,w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const cy=(p,r,h,x,y,z,m,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),m);o.position.set(x,y,z);if(ax=='x')o.rotation.z=Math.PI/2;if(ax=='z')o.rotation.x=Math.PI/2;p.add(o);return o};
+const path=pts=>{const c=new THREE.CurvePath();for(let i=0;i<pts.length-1;i++)c.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i]),new THREE.Vector3(...pts[i+1])));return c};
+const pipe=(p,pts,r,c)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(path(pts),pts.length*6,r,6),M(c,{metalness:.2}));p.add(m);return m};
+const lamp=(c)=>new THREE.MeshBasicMaterial({color:c});const LEDM=lamp(0xfffff0),EMM=lamp(0x501010);
+
+/* ---------- Galería minera ---------- */
+const G=new THREE.Group();S.add(G);const RG=3.4;
+const arch=new THREE.Mesh(new THREE.CylinderGeometry(RG,RG,30,40,1,true,0,Math.PI),new THREE.MeshStandardMaterial({map:rock,side:THREE.BackSide,roughness:1}));arch.rotation.z=Math.PI/2;G.add(arch);
+const mesh=new THREE.Mesh(new THREE.CylinderGeometry(RG-.03,RG-.03,30,40,12,true,0,Math.PI),new THREE.MeshBasicMaterial({color:0x8a9096,wireframe:true,transparent:true,opacity:.35}));mesh.rotation.z=Math.PI/2;G.add(mesh);
+bx(G,30,.1,2*RG,0,-.05,0,M(0x2c2e30,{roughness:1,metalness:0}));
+const bg=new THREE.CylinderGeometry(.018,.018,.55,6),bm=M(0xb0b6bc),UP=new THREE.Vector3(0,1,0);
+for(let x=-12;x<=12;x+=3)for(let a=-72;a<=72;a+=24){const f=a*Math.PI/180,o=new THREE.Mesh(bg,bm),d=new THREE.Vector3(0,-Math.cos(f),-Math.sin(f));o.position.set(x,Math.cos(f)*(RG-.2),Math.sin(f)*(RG-.2));o.quaternion.setFromUnitVectors(UP,d.clone().negate());G.add(o)}
+for(let x=-13.5;x<=13.5;x+=3)bx(G,.5,.06,.14,x,RG-.1,0,lamp(0xfff3c0));
+const sg=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=256;c.height=80;const g=c.getContext('2d');g.fillStyle='#0a7a3a';g.fillRect(0,0,256,80);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText('REFUGIO',22,52);g.fillText('→',200,52);return c})());
+const sgm=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.45),new THREE.MeshBasicMaterial({map:sg}));sgm.position.set(-6,1.9,-2.75);G.add(sgm);
+pipe(G,[[-13,.25,-2.3],[-3.5,.25,-2.3],[-3.4,.6,-.5],[-3.05,.6,-.5]],.025,0xd33);
+pipe(G,[[-13,.2,-2.5],[-3.6,.2,-2.5],[-3.4,.5,-.3],[-3.05,.5,-.3]],.02,0x39c);
+
+{const rm=M(0x55524c,{roughness:1,metalness:0});for(let i=0;i<26;i++){const r=.08+Math.random()*.22,o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),rm);o.position.set(-13+Math.random()*26,r*.5,(Math.random()<.5?-1:1)*(1.8+Math.random()*1.3));o.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);G.add(o)}}
+cy(G,.25,30,0,2.2,1.9,M(0xe0791a,{roughness:.85,metalness:.05}),'x');
+for(const s of[-1.7,1.7])bx(G,30,.04,.06,0,.02,s,M(0x777b80,{metalness:.8}));
+const dg=new THREE.BufferGeometry(),dpa=new Float32Array(900);for(let i=0;i<900;i+=3){dpa[i]=-12+Math.random()*24;dpa[i+1]=Math.random()*3;dpa[i+2]=-3+Math.random()*6}dg.setAttribute('position',new THREE.BufferAttribute(dpa,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xd8cfb8,size:.035,transparent:true,opacity:.55,depthWrite:false}));G.add(dust);
+/* ---------- Contenedor modular ---------- */
+const K=new THREE.Group();K.position.y=.1;S.add(K);
+const mods={A:new THREE.Group(),B:new THREE.Group(),C:new THREE.Group()};for(const k in mods)K.add(mods[k]);
+const X0={A:-3,B:-1.4,C:2.4},X1={A:-1.4,B:2.4,C:3},W=[],RF=[],FL=[];
+const wallM=()=>M(0xffffff,{map:corr,bumpMap:corr,bumpScale:2,roughness:.7,metalness:.25}),flM=M(0xffffff,{map:plate,bumpMap:plate,bumpScale:2,roughness:.5,metalness:.6}),orange=M(0xff7a1a),steel=M(0x59636b,{metalness:.8,roughness:.35});
+const blk=(a,arr)=>{a.userData.block=1;arr.push(a);return a};
+for(const k in mods){const g=mods[k],a=X0[k],b=X1[k],l=b-a,cx=(a+b)/2;
+ blk(bx(g,l,.06,2.44,cx,.03,0,flM),FL);blk(bx(g,l,.05,2.44,cx,2.415,0,wallM()),RF);
+ for(const s of[-1,1])blk(bx(g,l,2.38,.05,cx,1.22,s*1.195,wallM()),W);
+ for(const x of[a,b])for(const y of[.07,2.37])for(const z of[-1.15,1.15])bx(g,.14,.14,.14,x,y,z,orange);for(const s of[-1,1]){bx(g,l,.1,.12,cx,-.04,s*1.0,steel);bx(g,l,.05,.07,cx,.1,s*1.22,steel);bx(g,l,.05,.07,cx,2.36,s*1.22,steel);for(let r=0;r<Math.round(l/.7);r++)blk(bx(g,.05,2.2,.07,a+.35+r*.7,1.2,s*1.225,steel.clone()),W)}}
+blk(bx(mods.A,.05,2.38,2.44,-2.975,1.22,0,wallM()),W);
+for(const s of[-1,1]){blk(bx(mods.C,.05,2.38,.775,2.975,1.22,s*.835,wallM()),W);blk(bx(mods.A,.04,2.38,.82,-1.4,1.22,s*.81,wallM()),W);blk(bx(mods.B,.04,2.38,.82,2.4,1.22,s*.81,wallM()),W)}
+blk(bx(mods.C,.05,.4,.9,2.975,2.2,0,wallM()),W);
+
+/* ---------- Componentes ---------- */
+const COMPS={},cl=[];
+function comp(id,par,o){const g=new THREE.Group();g.userData.id=id;par.add(g);COMPS[id]=Object.assign({id,g,st:'P',ms:[]},o);cl.push(COMPS[id]);return g}
+let g;
+g=comp('seats',mods.B,{n:'Asientos ergonómicos (20)',f:'Alojan a los 20 ocupantes en dos filas enfrentadas con pasillo central.',d:'0.38 × 0.40 m c/u · paso 0.38 m · pasillo 1.20 m',m:'Estructura de acero, tapizado ignífugo',s:'Capacidad nominal 20 personas (documento). Holguras y ergonomía por validar.',st:'D'});
+{const sm=M(0x23407a,{roughness:.8,metalness:.1}),fr=M(0x2a2f36);for(let i=0;i<10;i++)for(const s of[-1,1]){const x=-1.2+i*.38,z=s*.8;bx(g,.34,.06,.4,x,.46,z,sm);bx(g,.34,.42,.06,x,.7,z+s*.2,sm);bx(g,.04,.44,.04,x,.22,z,fr);bx(g,.2,.1,.07,x,.96,z+s*.2,sm);bx(g,.02,.02,.3,x+.17,.62,z,fr)}}
+g=comp('agua',mods.B,{n:'Agua potable',f:'Reserva de agua bajo las bancas.',d:'4 depósitos de 0.8 × 0.5 × 0.3 m',m:'Polietileno grado alimentario',s:'Volumen por definir (el documento usa 120 L como referencia).'});
+for(let i=0;i<4;i++)bx(g,.8,.3,.5,-.8+i*.9,.2,-.8,M(0x2f6fb0,{metalness:.1}));
+g=comp('viveres',mods.B,{n:'Alimentos y suministros',f:'Raciones y suministros bajo las bancas.',d:'4 cajones de 0.8 × 0.5 × 0.3 m',m:'Acero galvanizado',s:'Raciones por definir (el documento propone 2 por persona al día).'});
+for(let i=0;i<4;i++)bx(g,.8,.3,.5,-.8+i*.9,.2,.8,M(0xc9b48a,{metalness:.1}));
+g=comp('bat',mods.A,{n:'Banco de baterías',f:'Respaldo de energía del refugio.',d:'12 baterías de 0.36 × 0.25 × 0.40 m',m:'Plomo-ácido sellado o LiFePO₄ (por definir)',s:'Tensión y capacidad editables en la pestaña Eléctrico.',tab:'t_e',emg:1,col:0xffaa00});
+for(const x of[-2.8,-2.4])for(const z of[-1,-.6])for(let k=0;k<3;k++){bx(g,.36,.25,.4,x,.2+k*.27,z,M(0x1a2a52,{roughness:.6}));bx(g,.05,.03,.05,x,.34+k*.27,z+.1,M(0xd22))}
+g=comp('ups',mods.A,{n:'UPS y controlador de carga',f:'Acondiciona la energía y carga las baterías.',d:'0.50 × 0.90 × 0.60 m',m:'Gabinete de acero',s:'Potencia y eficiencia por definir con el fabricante.',tab:'t_e',emg:1,col:0xffaa00});
+bx(g,.5,.9,.6,-2,.5,-.85,M(0x8a939b));bx(g,.02,.2,.3,-1.74,.8,-.85,M(0x0a2a16,{emissive:0x0a5a2a}));
+g=comp('tablero',mods.A,{n:'Tablero eléctrico y pantalla',f:'Protecciones, circuitos separados y supervisión.',d:'0.30 × 1.50 × 0.90 m',m:'Gabinete metálico IP65 (por definir)',s:'Circuitos: iluminación, ventiladores, sensores, comunicaciones y depurador.',tab:'t_e'});
+bx(g,.3,1.5,.9,-2.8,.8,.7,M(0x6f7a84));
+const scr=document.createElement('canvas');scr.width=256;scr.height=128;const sx=scr.getContext('2d'),sT=new THREE.CanvasTexture(scr);
+const pn=new THREE.Mesh(new THREE.PlaneGeometry(.7,.35),new THREE.MeshBasicMaterial({map:sT}));pn.position.set(-2.64,1.2,.7);pn.rotation.y=Math.PI/2;g.add(pn);
+g=comp('scrub',mods.A,{n:'Depurador de CO₂',f:'Retira CO₂ del aire interno con cartuchos de cal sodada. No aporta oxígeno.',d:'0.70 × 0.70 × 0.80 m',m:'Carcasa de acero, cartuchos de cal sodada',s:'Capacidad por kg de cal y caudal por definir con el fabricante.',tab:'t_a',emg:1,col:0xffaa00});
+bx(g,.7,.7,.8,-2.1,.45,.8,M(0xa7aeb5));for(let i=0;i<6;i++)cy(g,.05,.38,-2.3+i*.08,.99,.8,M(0xf0f0f0,{metalness:.1}));
+const blades=[];
+g=comp('fans',mods.A,{n:'Ventiladores (3)',f:'Ventilación convencional y circulación del aire. No suministran aire respirable en emergencia.',d:'Ø 0.40 m c/u',m:'Carcasa de acero, hélice de aluminio',s:'Caudal nominal editable en la pestaña Aire.',tab:'t_a'});
+for(const z of[-.7,0,.7]){cy(g,.2,.1,-2.93,2,z,M(0x2a2f36),'x');const b=new THREE.Group();b.position.set(-2.86,2,z);for(let i=0;i<4;i++){const q=bx(b,.02,.16,.06,0,0,0,M(0x3d7ac2));q.position.y=.1;q.rotation.x=0;const w=new THREE.Group();w.rotation.x=i*Math.PI/2;b.remove(q);w.add(q);b.add(w)}g.add(b);blades.push(b)}
+g=comp('duct',mods.B,{n:'Ducto de aire',f:'Distribuye aire por el techo (ruta azul).',d:'3.80 × 0.12 × 0.30 m',m:'Acero galvanizado',s:'Diferenciar ventilación convencional, O₂ de emergencia y depuración.',tab:'t_a'});
+bx(g,3.8,.12,.3,.5,2.3,0,M(0x3d7ac2,{metalness:.2}));
+g=comp('sens',mods.B,{n:'Sensores O₂, CO₂, CO, T y P',f:'Miden la atmósfera interior y alimentan la alarma.',d:'5 módulos de 0.08 × 0.08 × 0.04 m',m:'Carcasa polimérica',s:'Rangos y calibración por definir con el fabricante.',tab:'t_a',emg:1,col:0xff2020});
+for(let i=0;i<5;i++)bx(g,.08,.08,.04,-.6+i*.2,1.6,-1.15,M(0x1fb5b0,{emissive:0x0a4a48}));
+g=comp('led',mods.B,{n:'Iluminación LED',f:'Luminarias normales (blancas) y de emergencia (rojas).',d:'6 luminarias de 0.70 × 0.10 m + 2 de emergencia',m:'Aluminio con difusor',s:'Potencia en la tabla de cargas.'});
+for(const x of[-.9,.4,1.7])for(const z of[-.5,.5])bx(g,.7,.03,.1,x,2.36,z,LEDM);for(const x of[-1.3,2.1])bx(g,.12,.06,.12,x,2.33,.9,EMM);
+g=comp('comms',mods.C,{n:'Comunicación con el exterior',f:'Teléfono de emergencia y enlace con superficie.',d:'0.30 × 0.40 × 0.08 m',m:'Carcasa metálica',s:'Tipo de enlace (cable, radio, PLC) por definir.',emg:1,col:0x40a0ff});
+bx(g,.3,.4,.08,2.7,1.4,-1.17,M(0x15181c));bx(g,.06,.2,.06,2.7,1.38,-1.12,M(0x333));
+g=comp('ext',mods.C,{n:'Extintor',f:'Respuesta inicial ante conato de incendio.',d:'Ø 0.16 × 0.50 m',m:'Acero, polvo químico',s:'Agente y capacidad por definir.',emg:1,col:0xff2020});
+cy(g,.08,.5,2.7,.75,1.1,M(0xd01818),'');
+g=comp('kit',mods.B,{n:'Botiquín de primeros auxilios',f:'Atención básica a los ocupantes.',d:'0.35 × 0.28 × 0.12 m',m:'Polímero',s:'Contenido por definir.'});
+bx(g,.35,.28,.12,1.9,1.3,-1.15,M(0xf2f2f2,{metalness:0}));bx(g,.16,.04,.13,1.9,1.3,-1.15,M(0x0a9a3a,{metalness:0}));bx(g,.04,.16,.13,1.9,1.3,-1.15,M(0x0a9a3a,{metalness:0}));
+g=comp('sign',mods.C,{n:'Señal de salida',f:'Indica la puerta de evacuación.',d:'0.50 × 0.18 m',m:'Fotoluminiscente',s:'Debe cumplir la norma de señalización aplicable.',emg:1,col:0x00ff55});
+{const t=tex((c)=>{c.fillStyle='#0a8a3a';c.fillRect(0,0,128,48);c.fillStyle='#fff';c.font='bold 26px sans-serif';c.fillText('SALIDA',10,34)},128,48);const p=new THREE.Mesh(new THREE.PlaneGeometry(.5,.18),new THREE.MeshBasicMaterial({map:t}));p.position.set(2.93,2.15,0);p.rotation.y=-Math.PI/2;g.add(p)}
+g=comp('alarm',mods.C,{n:'Baliza y alarma',f:'Avisa por baja presión de O₂, CO₂ alto o falla eléctrica.',d:'Ø 0.12 m',m:'Policarbonato',s:'Umbrales de alarma por validar.',emg:1,col:0xff2020});
+{const s=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),M(0xff2020,{emissive:0x550000}));s.position.set(2.8,2.28,.6);g.add(s)}
+const cylM=[],valves=[];let DOOR,HATCH;
+g=comp('cyl',mods.C,{n:'Cilindros de oxígeno (Tipo H)',f:'Almacenan el oxígeno de emergencia. Color según la norma aplicable.',d:'Ø 0.23 m × 1.45 m (referencia)',m:'Acero',s:'Volumen, presión y cantidad se editan en la pestaña Oxígeno.',tab:'t_o',emg:1,col:0x30ff30,st:'P'});
+[-1.06,-.84,-.62,.62,.84,1.06].forEach((z,i)=>{const c=new THREE.Group();cy(c,.115,1.35,2.65,.78,z,M(0xe0b020,{metalness:.2}));const sp=new THREE.Mesh(new THREE.SphereGeometry(.115,14,8,0,7,0,1.6),M(0xe0b020,{metalness:.2}));sp.position.set(2.65,1.45,z);c.add(sp);const vv=cy(c,.03,.1,2.65,1.58,z,M(0x3de27a));valves.push(vv);g.add(c);cylM.push(c)});
+g=comp('mani',mods.C,{n:'Colector, reguladores y manómetros',f:'Distribuye el oxígeno (tubería verde) con válvulas de seguridad.',d:'Tubería Ø 25 mm',m:'Latón y acero inoxidable',s:'Presión de servicio por definir según ficha técnica.',tab:'t_o',emg:1,col:0x30ff30});
+for(const s of[-1,1]){pipe(g,[[2.65,1.62,s*.6],[2.65,1.62,s*1.1],[2.65,2.1,s*1.1]],.02,0x1faa4a);cy(g,.05,.03,2.6,1.7,s*.85,M(0xeeeeee),'x')}
+pipe(g,[[2.65,2.1,1.1],[-1.3,2.1,1.1]],.02,0x1faa4a);pipe(g,[[2.65,2.1,-1.1],[2.2,2.1,-1.1]],.02,0x1faa4a);
+g=comp('cable',mods.B,{n:'Bandeja de cables',f:'Conduce energía y señales (rojo).',d:'Tramo de 5 m',m:'Acero galvanizado',s:'Secciones por definir con el cálculo eléctrico.'});
+pipe(g,[[-1.4,2.05,-1.1],[2.3,2.05,-1.1]],.025,0xd33);
+g=comp('door',mods.C,{n:'Puerta hermética de emergencia',f:'Acceso principal con cierre hermético y sellado.',d:'0.90 × 1.95 m',m:'Acero con junta de sellado',s:'Presión de diseño y estanqueidad por validar.',st:'D',emg:1,col:0x00ff55});
+bx(g,.7,.012,.9,2.7,.062,0,M(0xffffff,{map:stripe,roughness:.6}));const dp=new THREE.Group();dp.position.set(3,0,.45);g.add(dp);DOOR=dp;bx(dp,.07,1.95,.9,0,1.03,-.45,M(0x9aa3ab,{metalness:.7,roughness:.35}));cy(dp,.07,.04,.04,1.5,-.45,M(0x222),'x');{const t=new THREE.Mesh(new THREE.TorusGeometry(.1,.015,8,18),steel);t.position.set(.05,1,-.45);t.rotation.y=Math.PI/2;dp.add(t)}for(const y of[.3,1.0,1.7])cy(dp,.03,.12,0,y,0,steel);
+g=comp('hatch',mods.B,{n:'Escotilla secundaria de escape',f:'Salida alterna por el techo, solo si el diseño certificado lo permite.',d:'0.80 × 0.80 m',m:'Acero con junta',s:'Provisional: depende del diseño certificado y de la instalación.',emg:1,col:0x00ff55});
+const hp=new THREE.Group();hp.position.set(1,2.47,.4);g.add(hp);HATCH=hp;bx(hp,.8,.06,.8,0,0,-.4,M(0x9aa3ab,{metalness:.7,roughness:.35}));bx(hp,.3,.03,.04,0,.05,-.4,M(0x333));
+/* ===== MEJORAS v2: realismo, minería, interactividad ===== */
+const ANIM=[],lpL=[];let BK=0;
+const hs=(x,y,s)=>{const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)};
+const vn=(x,y,P,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),w=yf*yf*(3-2*yf),h=(a,b)=>hs(((a%P)+P)%P,((b%P)+P)%P,s);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-w)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*w};
+const fbm=(x,y,s,o)=>{let a=0,A=.5,P=4;for(let i=0;i<o;i++){a+=A*vn(x*P,y*P,P,s+i);A/=2;P*=2}return a};
+function ptex(w,h,col,rep){const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},c=mk(),b=mk(),g=c.getContext('2d'),bg=b.getContext('2d'),I=g.createImageData(w,h),J=bg.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=col(x/w,y/h),i=(y*w+x)*4,k=r[3]*255;I.data.set([r[0],r[1],r[2],255],i);J.data.set([k,k,k,255],i)}
+ g.putImageData(I,0,0);bg.putImageData(J,0,0);const t=cv=>{const q=new THREE.CanvasTexture(cv);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.repeat.set(rep[0],rep[1]);q.anisotropy=8;return q};return{map:t(c),bump:t(b)}}
+const rk=ptex(512,512,(x,y)=>{const n=fbm(x,y,1,6),m=fbm(x,y,9,3),rg=Math.abs(fbm(x,y,20,4)-.5)*2,st=Math.sin((y+n*.2)*48)*.5+.5,q=.22+n*.6+st*.07,vz=rg<.045?1:0,w=m>.62?.55:1;return[(q*150+14+vz*80)*w,(q*140+12+vz*75)*w,(q*125+10+vz*60)*w,Math.min(1,n*.9+(1-rg)*.3)]},[5,12]);
+const gv=ptex(256,256,(x,y)=>{const n=fbm(x,y,3,4),s=vn(x*48,y*48,48,7),p=n>.58?.6:1,q=.2+n*.4+(s>.7?.18:0);return[(q*140+10)*p,(q*128+8)*p,(q*112+6)*p,Math.min(1,n*.6+(s>.7?.4:0))]},[10,3]);
+/* Roca con relieve real (geometría desplazada + bump) */
+{const ag=new THREE.CylinderGeometry(RG,RG,30,180,90,true,0,Math.PI),p=ag.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),th=Math.atan2(x,z),d=vn(th*4+10,y*.9+10,4096,5)*.2+vn(th*11,y*2.4,4096,6)*.1+vn(th*30,y*7,4096,7)*.04,r=RG+d;p.setXYZ(i,r*Math.sin(th),y,r*Math.cos(th))}
+ ag.computeVertexNormals();arch.geometry=ag;arch.material=new THREE.MeshStandardMaterial({map:rk.map,bumpMap:rk.bump,bumpScale:5,side:THREE.BackSide,roughness:.95,metalness:0});arch.userData.block=1}
+const fp=new THREE.Mesh(new THREE.PlaneGeometry(30,7.5),new THREE.MeshStandardMaterial({map:gv.map,bumpMap:gv.bump,bumpScale:3,roughness:.9,metalness:0}));fp.rotation.x=-Math.PI/2;fp.position.y=.004;fp.userData.block=1;G.add(fp);
+{const wt=new THREE.MeshStandardMaterial({color:0x1b3a4a,roughness:.04,metalness:.35,transparent:true,opacity:.8});
+ const cu=new THREE.Mesh(new THREE.PlaneGeometry(30,.35),wt);cu.rotation.x=-Math.PI/2;cu.position.set(0,.012,-3.05);G.add(cu);
+ [[-6,1.1,.7],[-9.5,-.4,.5],[7,.9,.6]].forEach(a=>{const q=new THREE.Mesh(new THREE.CircleGeometry(a[2],28),wt);q.rotation.x=-Math.PI/2;q.scale.y=.6;q.position.set(a[0],.012,a[1]);G.add(q)})}
+/* Vía férrea de trocha angosta */
+{const wd=M(0x3a2c20,{roughness:1,metalness:0}),rl=M(0x8a8f95,{metalness:.9,roughness:.35});
+ for(let x=-13.8;x<=13.8;x+=.6)bx(G,.14,.07,1.15,x,.06,2.25,wd);
+ for(const z of[1.875,2.625]){bx(G,29,.05,.045,0,.12,z,rl);bx(G,29,.03,.09,0,.095,z,rl)}
+ pipe(G,[[-13,2.9,-1.6],[13,2.9,-1.6]],.012,0x222222)}
+/* Vagoneta con mineral */
+let g2=comp('cart',G,{n:'Vagoneta minera con mineral',f:'Transporta mineral por la vía de la galería. Se mueve sola (pestaña Mina).',d:'1.30 × 0.80 × 0.80 m · trocha 0.75 m',m:'Acero, mineral con sulfuros (cobre/pirita)',s:'Dimensiones y capacidad de referencia; no corresponden a un fabricante.'});
+const cart=g2;cart.position.z=2.25;
+{const sh=M(0x6b7580,{metalness:.8,roughness:.45}),ore=M(0x2e2c2b,{metalness:.55,roughness:.55,bumpMap:rk.bump,bumpScale:2});
+ bx(g2,1.3,.05,.8,0,.38,0,sh);for(const s of[-1,1]){bx(g2,1.3,.45,.04,0,.6,s*.4,sh);bx(g2,.04,.45,.8,s*.65,.6,0,sh)}
+ for(const x of[-.4,.4])for(const z of[-.375,.375])cy(g2,.1,.05,x,.245,z,sh,'z');
+ for(const x of[-.4,.4])cy(g2,.02,.75,x,.245,0,sh,'z');bx(g2,.3,.04,.04,.8,.35,0,sh);
+ const ic=new THREE.IcosahedronGeometry(.5,3),q=ic.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),k=1+(vn(x*9+5,y*9+z*7,64,2)-.5)*.5;q.setXYZ(i,x*k*1.2,y*k*.6,z*k*.9)}ic.computeVertexNormals();
+ const mo=new THREE.Mesh(ic,ore);mo.position.y=.78;g2.add(mo);
+ for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.03+Math.random()*.03,0),M(i%2?0xb87333:0xd4af37,{metalness:1,roughness:.25}));m.position.set((Math.random()-.5)*.9,.84+Math.random()*.12,(Math.random()-.5)*.55);g2.add(m)}}
+ANIM.push(t=>{if($('k_cart').checked)cart.position.x=-9+Math.sin(t*.22)*4.5});
+/* Personal con EPP */
+function miner(p,x,z,ry,seat,hv,lt){const g=new THREE.Group(),sk=M(0xd9a679,{metalness:0,roughness:.8}),sv=M(hv?0xff7a1a:0xe8d020,{metalness:0,roughness:.75}),pt=M(0x1f2a44,{metalness:0,roughness:.9}),rf=M(0xdfe6ea,{metalness:.6,roughness:.3}),hm=M(hv?0xf2f2f2:0xffd020,{metalness:.1,roughness:.4}),H=seat?.5:.9;
+ bx(g,.34,.46,.2,0,H+.25,0,sv);for(const y of[.12,.3])bx(g,.345,.04,.205,0,H+y,0,rf);
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.1,14,10),sk);hd.position.y=H+.62;g.add(hd);
+ const hl=new THREE.Mesh(new THREE.SphereGeometry(.12,14,8,0,7,0,1.7),hm);hl.position.y=H+.63;g.add(hl);
+ const lp=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),lamp(0xffffe0));lp.position.set(0,H+.7,.12);g.add(lp);
+ for(const s of[-1,1]){bx(g,.09,.4,.09,s*.22,H+.2,0,sv);if(seat){bx(g,.13,.13,.42,s*.09,H,.21,pt);bx(g,.13,.5,.13,s*.09,.25,.42,pt)}else{bx(g,.13,.84,.14,s*.09,.45,0,pt);bx(g,.14,.08,.26,s*.09,.04,.06,rf)}}
+ if(lt){const sp=new THREE.SpotLight(0xfff4d8,1.4,9,.4,.6,1.5);sp.position.set(0,H+.7,.12);sp.target.position.set(0,H+.3,4);g.add(sp,sp.target);lpL.push(sp)}
+ g.position.set(x,seat?.06:0,z);g.rotation.y=ry;p.add(g);return g}
+g2=comp('crew',mods.B,{n:'Personal con EPP (maniquíes)',f:'Seis ocupantes sentados con casco, chaleco reflectivo y botas, para dar escala.',d:'Altura sentado ≈ 1.2 m',m:'Representación esquemática',s:'Solo referencia visual; no valida holguras ni ergonomía.'});
+[[0,-1],[1,1],[3,-1],[4,1],[6,-1],[8,1]].forEach(([i,s])=>miner(g2,-1.2+i*.38,s*.8,s>0?Math.PI:0,1,i%2));
+const stand=new THREE.Group();G.add(stand);miner(stand,4.6,.4,-Math.PI/2,0,0,1);miner(stand,-4.6,-.6,Math.PI/2,0,1,1);
+/* Terminal HMI táctil */
+g2=comp('hmi',mods.B,{n:'Terminal HMI táctil de supervisión',f:'Pantalla con barras y tendencia en vivo de O₂, CO₂, temperatura y batería; muestra el estado de corte de energía.',d:'0.46 × 0.34 × 0.04 m',m:'Aluminio IP66, vidrio templado',s:'Datos tomados de la simulación (pestaña Aire). Protocolo y alcance por definir.',tab:'t_a',emg:1,col:0x40e0ff});
+const hc=document.createElement('canvas');hc.width=480;hc.height=300;const hx=hc.getContext('2d'),hT=new THREE.CanvasTexture(hc);hT.anisotropy=8;
+bx(g2,.46,.34,.04,.3,1.5,1.16,M(0x0c0e11,{metalness:.7,roughness:.3}));const hmP=new THREE.Mesh(new THREE.PlaneGeometry(.4,.25),new THREE.MeshBasicMaterial({map:hT}));hmP.position.set(.3,1.5,1.138);hmP.rotation.y=Math.PI;g2.add(hmP);
+const hist=[];let hA=0;
+ANIM.push((t,dt)=>{hA+=dt;if(hA<.25)return;hA=0;hist.push(sm.co2);if(hist.length>80)hist.shift();const x=hx;x.fillStyle='#050d12';x.fillRect(0,0,480,300);x.fillStyle=BK?'#7a0f0f':'#0b2a33';x.fillRect(0,0,480,34);x.fillStyle=BK?'#ffd0d0':'#7ff3ff';x.font='bold 18px monospace';x.fillText(BK?'⚠ CORTE DE ENERGÍA · RESPALDO':'REFUGIO · SUPERVISIÓN',12,23);
+ [['O2',sm.o2,0,25,'%',sm.o2<19.5],['CO2',sm.co2,0,15000,'ppm',sm.co2>5000],['TEMP',sm.T,10,45,'°C',sm.T>30],['BAT',sm.soc,0,100,'%',sm.soc<30]].forEach((b,i)=>{const y=52+i*28,f=Math.max(0,Math.min(1,(b[1]-b[2])/(b[3]-b[2])));x.font='14px monospace';x.fillStyle='#9fd';x.fillText(b[0],12,y+12);x.fillStyle='#12303a';x.fillRect(70,y,230,16);x.fillStyle=b[5]?'#ff5050':'#34e8a0';x.fillRect(70,y,230*f,16);x.fillStyle='#fff';x.fillText(b[1].toFixed(i==1?0:1)+' '+b[4],312,y+13)});
+ x.fillStyle='#678';x.font='12px monospace';x.fillText('Tendencia CO2',12,178);x.strokeStyle='#38e0e8';x.lineWidth=2;x.beginPath();const mx=Math.max(1500,...hist);hist.forEach((v,i)=>{const px=12+i*5.8,py=290-(v/mx)*100;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();hT.needsUpdate=true});
+/* Radio PED y cable radiante */
+g2=comp('ped',G,{n:'Radio PED y cable radiante',f:'Antena y cable radiante a lo largo de la galería para comunicación y localización de personal.',d:'Cable Ø 25 mm · antena 0.30 × 0.20 m',m:'Cable coaxial radiante, antena en carcasa metálica',s:'Tecnología y alcance por definir según el sistema de la mina.',emg:1,col:0x40a0ff});
+bx(g2,.3,.2,.06,-4,2.7,-1.5,M(0x15181c,{metalness:.6}));bx(g2,.02,.3,.02,-4,2.95,-1.5,M(0xb0b6bc));
+/* Cartel del refugio y tiras LED */
+{const t=tex((c,w,h)=>{c.fillStyle='#0b7a3b';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#fff';c.fillRect(26,62,64,18);c.fillRect(49,39,18,64);c.font='bold 38px sans-serif';c.fillText('CÁMARA DE REFUGIO',112,80);c.font='bold 26px sans-serif';c.fillText('CAPACIDAD 20 PERSONAS',112,122);c.font='20px sans-serif';c.fillText('REFUGIO N.º 01 · MODELO PRELIMINAR',112,160)},512,192);
+ const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.525),new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:.1}));sp.position.set(.2,1.62,1.232);mods.B.add(sp)}
+const STRIP=lamp(0x38e0e8);for(const k in mods){const a=X0[k],b=X1[k];for(const s of[-1,1])bx(mods[k],b-a-.1,.025,.025,(a+b)/2,2.445,s*1.2,STRIP)}
+/* Filtraciones de agua */
+const dN=60,dq=new THREE.BufferGeometry(),da=new Float32Array(dN*3),dS=[],dz=()=>(Math.random()<.5?-1:1)*(1.5+Math.random()*1.6);for(let i=0;i<dN;i++){da.set([-12+Math.random()*24,Math.random()*3,dz()],i*3);dS.push(1.5+Math.random()*1.5)}
+dq.setAttribute('position',new THREE.BufferAttribute(da,3));const drip=new THREE.Points(dq,new THREE.PointsMaterial({color:0x9fd4ff,size:.03,transparent:true,opacity:.7,depthWrite:false}));G.add(drip);
+ANIM.push((t,dt)=>{drip.visible=$('k_drip').checked;if(!drip.visible)return;const a=dq.attributes.position;for(let i=0;i<dN;i++){let y=a.getY(i)-dS[i]*dt*1.4;if(y<0){y=2.5+Math.random()*.8;a.setX(i,-12+Math.random()*24);a.setZ(i,dz())}a.setY(i,y)}a.needsUpdate=true});
+/* Emergencia, sirena y teclado */
+let AC,osc;function siren(on){try{if(on&&!osc){AC=AC||new(window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();const gn=AC.createGain();gn.gain.value=.04;osc.type='sawtooth';osc.connect(gn);gn.connect(AC.destination);osc.start();osc._t=setInterval(()=>osc.frequency.value=osc.frequency.value>700?520:880,450)}else if(!on&&osc){clearInterval(osc._t);osc.stop();osc=null}}catch(e){}}
+ANIM.push(t=>{STRIP.color.setHex(BK?(Math.sin(t*8)>0?0xff2020:0x300808):0x38e0e8);if(BK)EM.forEach(l=>l.intensity=.7+1.4*Math.pow(Math.sin(t*6),2))});
+const KY={};addEventListener('keydown',e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))KY[e.code]=1});addEventListener('keyup',e=>KY[e.code]=0);
+ANIM.push((t,dt)=>{const f=(KY.KeyW||KY.ArrowUp?1:0)-(KY.KeyS||KY.ArrowDown?1:0),s=(KY.KeyD||KY.ArrowRight?1:0)-(KY.KeyA||KY.ArrowLeft?1:0);if(!f&&!s)return;mv=0;const d=new THREE.Vector3();Cam.getWorldDirection(d);d.y=0;d.normalize();const r=new THREE.Vector3(-d.z,0,d.x),m=d.multiplyScalar(f*dt*3).add(r.multiplyScalar(s*dt*3));Cam.position.add(m);O.target.add(m)});
+const CK2=(k,l,on)=>'<label class="ck"><input type="checkbox" id="k_'+k+'"'+(on?' checked':'')+'>'+l+'</label>';
+$('t_k').innerHTML='<h3>Operación minera</h3>'+CK2('cart','Vagoneta con mineral en movimiento',1)+CK2('crew','Personal con EPP (cascos y chalecos)',1)+CK2('lamp','Linternas de casco',1)+CK2('drip','Filtraciones de agua',1)+'<h3>Emergencia</h3><div class="row"><button id="k_bk">Simular corte de energía</button></div>'+CK2('sir','Sirena de alarma (audio)',0)+'<p class="note">Con el corte se apagan las luces normales, se activa la luz roja de emergencia y parpadean las tiras LED.</p><h3>Recorrido</h3><p class="note">Usa W A S D o las flechas para caminar por la galería. Haz clic en la vagoneta, el personal, la radio PED o el terminal HMI para ver su ficha.</p>';
+$('t_k').addEventListener('change',()=>{stand.visible=COMPS.crew.g.visible=$('k_crew').checked;lpL.forEach(l=>l.visible=$('k_lamp').checked);siren(BK&&$('k_sir').checked)});
+$('k_bk').onclick=()=>{BK^=1;ST.emg=BK;$('k_bk').textContent=BK?'Restablecer energía':'Simular corte de energía';scn();siren(BK&&$('k_sir').checked)};
+
+for(const c of cl)c.g.traverse(o=>{if(o.isMesh)c.ms.push(o)});
+S.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent){o.castShadow=o.receiveShadow=true}if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=.7});arch.castShadow=false;
+
+/* ---------- Flujos de aire ---------- */
+const flows=[];
+function flow(pts,col,id){const p=path(pts),gr=new THREE.Group(),m=lamp(col),ar=[];for(let i=0;i<14;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.045,.16,8),m);gr.add(c);ar.push(c)}K.add(gr);flows.push({p,ar,gr,id})}
+flow([[-3.3,1.7,.9],[-2.95,2,.7],[-2.9,2.2,0],[-2.5,2.3,0],[2.3,2.3,0],[3.3,2.2,-.9]],0x4aa8ff,'conv');
+flow([[.5,.5,0],[-1.6,.5,0],[-2.1,.5,.6],[-2.1,1.3,.8],[-1.7,2.2,.5],[.5,2.2,.5],[.5,.5,0]],0xffaa30,'rec');
+flow([[2.65,2.1,1.1],[-1.3,2.1,1.1]],0x30ff60,'o2');
+
+/* ---------- Cotas ---------- */
+const DM=new THREE.Group();S.add(DM);const dl_=(a,b)=>{DM.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),new THREE.LineBasicMaterial({color:0xf2c53a})))};
+dl_([-3,.1,1.9],[3,.1,1.9]);dl_([-3.5,.1,-1.22],[-3.5,.1,1.22]);dl_([-3.5,.1,1.22],[-3.5,2.54,1.22]);
+const dimL=[['6.00 m',[0,.1,1.9]],['2.44 m',[-3.5,.1,0]],['2.44 m',[-3.5,1.3,1.22]]];
+const els=[];function tagEl(t,cls){const e=document.createElement('div');e.className='tag '+(cls||'');e.textContent=t;wrap.appendChild(e);return e}
+dimL.forEach(d=>d.push(tagEl(d[0],'dim')));
+cl.forEach(c=>c.el=tagEl(c.n.split(' (')[0].split(',')[0]));
+
+/* ---------- Estado, vistas, capas ---------- */
+const ST={roof:1,walls:1,floor:1,trans:0,lbl:0,dims:1,gal:1,exp:0,emg:0,air:0,cut:null,op:.28};let doorT=0,hatchT=0,tourI=0,tourTm=0;
+const cutP=new THREE.Plane(new THREE.Vector3(0,0,-1),0);let ex=0,sel=null;
+function apply(){RF.forEach(m=>m.visible=!!ST.roof);FL.forEach(m=>m.visible=!!ST.floor);
+ const op=ST.emg?.12:ST.trans?ST.op:1;[...W,...RF].forEach(m=>{m.visible=m.visible&&(RF.includes(m)?!!ST.roof:!!ST.walls);m.material.transparent=true;m.material.opacity=op;m.material.depthWrite=op>.9});
+ W.forEach(m=>m.visible=!!ST.walls);DM.visible=!!ST.dims;G.visible=!!ST.gal;
+ cl.forEach(c=>{const d=ST.emg&&!c.emg;c.ms.forEach(o=>{o.material.transparent=d;o.material.opacity=d?.15:1;o.material.depthWrite=!d})});
+ R.clippingPlanes=ST.cut?[ST.cut=='l'?cutP.set(new THREE.Vector3(0,0,-1),0):cutP.set(new THREE.Vector3(-1,0,0),.5)]:[];
+ for(const k of['roof','walls','floor','trans','lbl','dims','gal','emg','air']){const e=$('c_'+k);if(e)e.checked=!!ST[k]}$('c_exp').checked=!!ST.exp}
+const VW={ext:[[8,5.5,9],[0,1.2,0],{}],plan:[[0,11.5,.01],[0,0,0],{roof:0}],side:[[0,1.5,13],[0,1.3,0],{}],front:[[13,1.5,0],[0,1.3,0],{}],long:[[0,1.6,9],[0,1.2,0],{cut:'l'}],cross:[[9,1.6,0],[0,1.2,0],{cut:'t'}],iso:[[5.5,6.5,6.5],[0,1,0],{roof:0,trans:1}],inn:[[2.5,1.55,0],[-3,1.3,0],{}]};
+let gP=new THREE.Vector3(8,5.5,9),gT=new THREE.Vector3(0,1.2,0),mv=1;Cam.position.copy(gP);O.target.copy(gT);
+function view(k){const w=VW[k];gP.set(...w[0]);gT.set(...w[1]);ST.roof=w[2].roof===0?0:1;ST.trans=w[2].trans?1:0;ST.cut=w[2].cut||null;mv=1;apply()}
+O.addEventListener('start',()=>mv=0);
+
+/* ---------- Interfaz ---------- */
+const F=(id,l,val,u)=>'<label class="f"><span>'+l+'</span><input id="'+id+'" type="number" value="'+val+'" step="any"><em>'+(u||'')+'</em></label>';
+const TABS=[['t_m','Modelo'],['t_s','Escena'],['t_k','Mina'],['t_o','Oxígeno'],['t_e','Eléctrico'],['t_a','Aire'],['t_q','Equipos']];
+$('nav').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+function tab(id){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
+$('nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};tab('t_m');
+const CK=(k,l)=>'<label class="ck"><input type="checkbox" id="c_'+k+'">'+l+'</label>';
+$('t_m').innerHTML='<h3>Vistas</h3><div class="row">'+[['ext','Exterior'],['plan','Planta'],['side','Elev. lateral'],['front','Elev. frontal'],['long','Corte longitudinal'],['cross','Corte transversal'],['iso','Isométrica interior'],['inn','Entrar']].map(a=>'<button data-v="'+a[0]+'">'+a[1]+'</button>').join('')+'</div><h3>Capas y modos</h3>'+CK('roof','Techo')+CK('walls','Paredes')+CK('floor','Piso')+CK('trans','Paredes transparentes')+CK('lbl','Etiquetas técnicas')+CK('dims','Cotas')+CK('gal','Galería minera')+CK('exp','Vista explotada de módulos')+CK('emg','Vista de emergencia (salidas, alarmas y respaldo)')+CK('air','Ruta del aire y oxígeno')+'<p class="note">Colores de ruta: azul = ventilación convencional, naranja = depuración del aire interno, verde = oxígeno de emergencia. No son equivalentes.</p>';
+$('t_m').onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
+$('t_m').onchange=e=>{const k=e.target.id.slice(2);ST[k]=e.target.checked?1:0;apply()};
+const LD=[['Iluminación LED',120,100],['Ventiladores (3)',450,50],['Sensores',40,100],['Comunicaciones',60,100],['Depurador de CO₂',200,100],['Tablero y pantalla',50,100]];
+$('t_o').innerHTML=F('o_occ','Ocupantes',20)+F('o_n','Cilindros instalados',6)+F('o_L','Volumen por cilindro (ficha)',6000,'L')+F('o_pn','Presión nominal',200,'bar')+F('o_res','Reserva operativa',20,'%')+F('o_q','Consumo por persona',.5,'L/min')+F('o_tg','Autonomía objetivo',48,'h')+'<h3>Válvulas de cilindros</h3><div class="row" id="vl">'+[1,2,3,4,5,6].map(i=>'<label class="ck"><input type="checkbox" checked>C'+i+'</label>').join('')+'</div><div class="out" id="o_out"></div><p class="note">Provisional: 6,000 L y 200 bar vienen del documento de referencia, no de una ficha de fabricante. Verifica volumen real, presión de llenado, factor de compresibilidad y reserva operativa.</p>';
+$('t_e').innerHTML='<table><tr><th>Circuito</th><th>W</th><th>Uso %</th></tr>'+LD.map((l,i)=>'<tr><td>'+l[0]+'</td><td><input type="number" id="e_w'+i+'" value="'+l[1]+'"></td><td><input type="number" id="e_d'+i+'" value="'+l[2]+'"></td></tr>').join('')+'</table>'+F('e_V','Tensión del sistema',48,'V')+F('e_Ah','Capacidad del banco',400,'Ah')+F('e_dod','Profundidad de descarga',80,'%')+F('e_ef','Eficiencia de conversión',90,'%')+F('e_tg','Autonomía objetivo',48,'h')+'<div class="out" id="e_out"></div><h3>Supervisión (simulada)</h3><div class="out" id="e_sup"></div><p class="note">Provisional: las potencias son supuestos de modelado, no datos de equipos reales.</p>';
+$('t_a').innerHTML='<div class="row"><label class="ck"><input type="checkbox" id="f_fan">Ventiladores</label><label class="ck"><input type="checkbox" id="f_scr" checked>Depurador CO₂</label><label class="ck"><input type="checkbox" id="f_o2" checked>Suministro O₂</label></div>'+F('a_q','Caudal por ventilador',600,'m³/h')+F('a_kg','Cal sodada instalada',250,'kg')+F('a_cap','Capacidad de la cal',100,'L CO₂/kg')+F('a_co','CO₂ por persona',.42,'L/min')+'<div class="row" style="margin:8px 0"><button id="s_play">Iniciar simulación</button><button id="s_rst">Reiniciar</button><select id="s_sp" style="width:auto"><option value="1">1 min/s</option><option value="10" selected>10 min/s</option><option value="60">60 min/s</option></select></div><div class="out" id="a_sim"></div><div class="out" id="a_out"></div><p class="note">Provisional: volumen de cabina 30 m³ y capacidad de cal sodada son supuestos. Los umbrales de alarma son de referencia y deben validarse con la normativa minera peruana.</p>';
+const ST_BADGE={D:'Propuesto',P:'Provisional'};
+$('t_q').innerHTML='<p class="note">Ningún valor está confirmado. «Propuesto» viene del documento; «Provisional» es un supuesto de modelado.</p><table><tr><th>Equipo</th><th>Dimensiones</th><th>Material</th><th>Estado</th></tr>'+cl.map(c=>'<tr><td>'+c.n+'</td><td>'+c.d+'</td><td>'+c.m+'</td><td>'+ST_BADGE[c.st]+'</td></tr>').join('')+'</table>';
+function fh(i){return['<span class="ok">OK</span>','<span class="wa">Atención</span>','<span class="al">Alarma</span>'][i]}
+let EL,OX;
+function calc(){let inst=0,avg=0;LD.forEach((l,i)=>{const w=v('e_w'+i),d=v('e_d'+i)/100;inst+=w;avg+=w*d});
+ const V=v('e_V'),Ah=v('e_Ah'),dod=v('e_dod')/100,ef=v('e_ef')/100,tg=v('e_tg'),use=V*Ah*dod/1000,req=avg*tg/1000/ef;
+ EL={inst:inst/1000,avg:avg/1000,day:avg*24/1000,use,req,loss:req-avg*tg/1000,I:avg/(V*ef),rs:use/req-1,run:use*ef/(avg/1000),ah:req*1000/(V*dod),V};
+ const occ=v('o_occ'),n=v('o_n'),L=v('o_L'),res=v('o_res')/100,q=v('o_q'),otg=v('o_tg'),vs=[...document.querySelectorAll('#vl input')];
+ const act=vs.filter((c,i)=>c.checked&&i<n).length+Math.max(0,n-6),tot=act*L,usable=tot*(1-res),cons=occ*q*60;
+ OX={act,tot,usable,cons,aut:usable/cons,need:Math.ceil(cons*otg/(L*(1-res))),tg:otg,pn:v('o_pn'),res};
+ cylM.forEach((c,i)=>c.visible=i<n);valves.forEach((m,i)=>m.material.color.set(vs[i].checked?0x3de27a:0xff4040));
+ const mg=OX.aut/otg-1;
+ $('o_out').innerHTML='<div>Cilindros abiertos<b>'+act+'</b></div><div>Volumen total<b>'+tot.toLocaleString()+' L</b></div><div>Volumen utilizable<b>'+Math.round(usable).toLocaleString()+' L</b></div><div>Consumo de '+occ+' personas<b>'+Math.round(cons)+' L/h</b></div><div>Autonomía teórica<b>'+OX.aut.toFixed(1)+' h</b></div><div>Margen vs. objetivo<b class="'+(mg>=0?'ok':'al')+'">'+(mg*100).toFixed(0)+' %</b></div><div>Cilindros requeridos<b>'+OX.need+'</b></div>'+(n>6?'<div class="note">Se dibujan 6 cilindros.</div>':'');
+ $('e_out').innerHTML='<div>Potencia instalada<b>'+EL.inst.toFixed(2)+' kW</b></div><div>Potencia media<b>'+EL.avg.toFixed(2)+' kW</b></div><div>Consumo diario<b>'+EL.day.toFixed(1)+' kWh</b></div><div>Capacidad útil de batería<b>'+EL.use.toFixed(1)+' kWh</b></div><div>Corriente estimada<b>'+EL.I.toFixed(1)+' A</b></div><div>Pérdidas de conversión ('+v('e_tg')+' h)<b>'+EL.loss.toFixed(1)+' kWh</b></div><div>Energía requerida ('+v('e_tg')+' h)<b>'+EL.req.toFixed(1)+' kWh</b></div><div>Reserva energética<b class="'+(EL.rs>=0?'ok':'al')+'">'+(EL.rs*100).toFixed(0)+' %</b></div><div>Funcionamiento de emergencia<b>'+EL.run.toFixed(1)+' h</b></div><div>Capacidad requerida<b>'+Math.round(EL.ah)+' Ah</b></div>';
+ const gen=occ*v('a_co')*60,kg=v('a_kg'),capL=kg*v('a_cap');
+ $('a_out').innerHTML='<div>Generación de CO₂<b>'+gen.toFixed(0)+' L/h</b></div><div>Cal requerida ('+otg+' h)<b>'+Math.ceil(gen*otg/v('a_cap'))+' kg</b></div><div>Duración de la cal instalada<b>'+(capL/gen).toFixed(1)+' h</b></div><div>Caudal total ventiladores<b>'+3*v('a_q')+' m³/h</b></div><div>Consumo ventiladores<b>'+v('e_w1')+' W</b></div>'}
+/* ---------- Simulación ---------- */
+const sim0=()=>({t:0,o2:20.9,co2:600,T:24,P:101.6,soc:100,cons:0,filt:0});let sm=sim0(),run=false;
+function step(dm){const occ=v('o_occ'),V=30000,fan=$('f_fan').checked,scr=$('f_scr').checked,o2=$('f_o2').checked;
+ let c=sm.co2*V/1e6;const gen=occ*v('a_co')*dm;let rem=0;
+ if(scr&&sm.filt<100){rem=Math.min(c+gen,gen*.98+Math.max(0,c-24)*(1-Math.exp(-.3*dm)));sm.filt=Math.min(100,sm.filt+rem/(v('a_kg')*v('a_cap'))*100)}
+ sm.co2=Math.max(0,(c+gen-rem)/V*1e6);
+ const use=occ*v('o_q')*dm;let sup=0;if(o2&&sm.cons<OX.tot){sup=use;sm.cons+=use}
+ sm.o2=Math.max(0,sm.o2+(sup-use)/V*100);
+ sm.T=fan?sm.T+(27-sm.T)*.03*dm:Math.min(40,sm.T+.08*dm);
+ let kw=EL.avg-(fan?0:v('e_w1')*v('e_d1')/1e5)-(scr?0:v('e_w4')*v('e_d4')/1e5);sm.soc=Math.max(0,sm.soc-kw*dm/60/EL.use*100);sm.t+=dm}
+function lv(x,a,b){return x>=b?2:x>=a?1:0}
+function readout(){const p=OX.pn*Math.max(0,1-sm.cons/OX.tot),h=Math.floor(sm.t/60),m=Math.floor(sm.t%60);
+ const aO=sm.o2<18?2:sm.o2<19.5?1:0,aC=lv(sm.co2,5000,15000),aT=lv(sm.T,30,35),aP=p<=OX.pn*OX.res?2:p<=OX.pn*(OX.res+.2)?1:0,aF=sm.filt>=100?2:sm.filt>80?1:0,aS=sm.soc<10?2:sm.soc<30?1:0;
+ $('a_sim').innerHTML='<div>Tiempo simulado<b>'+h+' h '+String(m).padStart(2,'0')+' min</b></div><div>O₂<b>'+sm.o2.toFixed(1)+' % '+fh(aO)+'</b></div><div>CO₂<b>'+Math.round(sm.co2)+' ppm '+fh(aC)+'</b></div><div>Temperatura<b>'+sm.T.toFixed(1)+' °C '+fh(aT)+'</b></div><div>Presión de cabina<b>'+sm.P.toFixed(1)+' kPa</b></div><div>Estado del filtro de cal<b>'+(100-sm.filt).toFixed(0)+' % '+fh(aF)+'</b></div><div>Presión en cilindros<b>'+p.toFixed(0)+' bar '+fh(aP)+'</b></div>';
+ $('e_sup').innerHTML='<div>Tensión<b>'+EL.V+' V</b></div><div>Corriente<b>'+EL.I.toFixed(1)+' A</b></div><div>Potencia<b>'+EL.avg.toFixed(2)+' kW</b></div><div>Carga disponible<b>'+sm.soc.toFixed(0)+' % '+fh(aS)+'</b></div>';
+ sx.fillStyle='#04120a';sx.fillRect(0,0,256,128);sx.fillStyle='#4dff8a';sx.font='bold 15px monospace';['O2  '+sm.o2.toFixed(1)+' %','CO2 '+Math.round(sm.co2)+' ppm','T '+sm.T.toFixed(1)+' C  P '+sm.P.toFixed(1),'BAT '+sm.soc.toFixed(0)+' %  '+EL.V+' V','I '+EL.I.toFixed(1)+' A  '+EL.avg.toFixed(2)+' kW'].forEach((s,i)=>sx.fillText(s,8,26+i*24));sT.needsUpdate=true}
+$('s_play').onclick=()=>{run=!run;$('s_play').textContent=run?'Pausar':'Iniciar simulación'};
+$('s_rst').onclick=()=>{sm=sim0();run=false;$('s_play').textContent='Iniciar simulación';readout()};
+$('f_fan').onchange=()=>{ST.air=1;apply()};
+const CS=(k,l,on)=>'<label class="ck"><input type="checkbox" id="s_'+k+'"'+(on?' checked':'')+'>'+l+'</label>';
+const SL=(id,l,a,b,x,st)=>'<div style="margin:5px 0"><div style="display:flex;justify-content:space-between"><span>'+l+'</span><b id="'+id+'v"></b></div><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+st+'" value="'+x+'" style="width:100%;accent-color:var(--cy)"></div>';
+$('t_s').innerHTML='<h3>Iluminación</h3>'+SL('s_exp','Exposición',.5,2.5,1.05,.05)+SL('s_int','Luz interior',0,2,1,.05)+SL('s_sun','Luz de inspección',0,2,.9,.05)+CS('nl','Luz normal interior',1)+CS('lem','Luz de emergencia roja',0)+CS('gl','Luces de la galería',1)+CS('sh','Sombras',1)+'<h3>Ambiente</h3>'+CS('fog','Polvo y niebla',1)+SL('s_fd','Densidad de niebla',0,.12,.02,.005)+'<h3>Estructura</h3>'+SL('s_op','Opacidad de paredes transparentes',.05,1,.28,.01)+SL('s_door','Puerta hermética (0 = cerrada)',0,100,0,1)+SL('s_hatch','Escotilla de escape',0,100,0,1)+'<h3>Cámara y componentes</h3>'+CS('rot','Rotación automática',0)+CS('tour','Recorrido automático de vistas',0)+'<div class="row"><button id="s_iso">Aislar componente seleccionado</button><button id="s_all">Mostrar todo</button></div><p class="note">Activa «Paredes transparentes» en la pestaña Modelo para usar la opacidad.</p>';
+function scn(){const nl=$('s_nl').checked&&!BK,le=$('s_lem').checked||BK;R.toneMappingExposure=v('s_exp');IL.forEach(l=>l.intensity=nl?v('s_int')*.9:0);LEDM.color.setHex(nl&&v('s_int')>0?0xfffff0:0x2a2a2a);dl.intensity=BK?0:v('s_sun');dl.castShadow=$('s_sh').checked;EM.forEach(l=>l.intensity=le?1.3:0);EMM.color.setHex(le?0xff2020:0x501010);GL.forEach(l=>l.intensity=$('s_gl').checked&&!BK?1.1:0);S.fog.density=$('s_fog').checked?v('s_fd'):0;dust.visible=$('s_fog').checked;ST.op=v('s_op');doorT=v('s_door')/100;hatchT=v('s_hatch')/100;O.autoRotate=$('s_rot').checked;['s_exp','s_int','s_sun','s_fd','s_op','s_door','s_hatch'].forEach(id=>$(id+'v').textContent=(+$(id).value).toFixed(id=='s_door'||id=='s_hatch'?0:2));apply()}
+$('t_s').addEventListener('input',scn);$('s_iso').onclick=()=>{if(sel)cl.forEach(c=>c.g.visible=c===sel)};$('s_all').onclick=()=>cl.forEach(c=>c.g.visible=true);scn();
+document.querySelector('aside').addEventListener('input',()=>{calc();readout()});
+document.querySelector('aside').addEventListener('change',e=>{if(e.target.closest('#vl'))calc()});
+calc();readout();apply();
+/* ---------- Selección ---------- */
+const ray=new THREE.Raycaster(),mo=new THREE.Vector2();let dn=null;
+R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=R.domElement.getBoundingClientRect();mo.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mo,Cam);
+ let f=null;for(const h of ray.intersectObjects([K,G],true)){const m=h.object;if(!m.visible)continue;if(m.userData.block&&m.material.opacity>.9)break;let o=m;while(o&&!o.userData.id)o=o.parent;if(o&&COMPS[o.userData.id]){f=COMPS[o.userData.id];break}}select(f)});
+function select(c){sel=c;if(!c){$('info').innerHTML='<b class="t">Selecciona un componente</b>';return}
+ $('info').innerHTML='<b class="t">'+c.n+'</b><br>'+c.f+'<br><b>Dimensiones:</b> '+c.d+'<br><b>Material:</b> '+c.m+'<br><b>Especificaciones:</b> '+c.s+'<br><b>Estado del dato:</b> '+ST_BADGE[c.st];if(c.tab)tab(c.tab)}
+/* ---------- Bucle ---------- */
+function size(){const w=wrap.clientWidth,h=wrap.clientHeight;R.setSize(w,h,false);Cam.aspect=w/h;Cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(wrap);size();
+const bb=new THREE.Box3(),vc=new THREE.Vector3();let last=performance.now(),acc=0;
+function place(el,p,show){const q=p.clone().project(Cam);const ok=show&&q.z<1;el.style.display=ok?'block':'none';if(ok){el.style.left=(q.x*.5+.5)*wrap.clientWidth+'px';el.style.top=(-q.y*.5+.5)*wrap.clientHeight+'px'}}
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;const t=now/1000;ANIM.forEach(f=>f(t,dt));
+ if(DOOR)DOOR.rotation.y+=(-doorT*1.75-DOOR.rotation.y)*.12;if(HATCH)HATCH.rotation.x+=(hatchT*1.9-HATCH.rotation.x)*.12;dust.position.y=Math.sin(t*.3)*.06;if($('s_tour').checked&&now-tourTm>4500){tourTm=now;const ks=Object.keys(VW);view(ks[tourI++%ks.length])}
+ if(run){step(dt*v('s_sp'));acc+=dt;if(acc>.2){acc=0;readout()}}
+ ex+=((ST.exp?1:0)-ex)*.08;mods.A.position.x=-ex*2.2;mods.C.position.x=ex*2.2;
+ if($('f_fan').checked)blades.forEach(b=>b.rotation.x+=dt*14);
+ const pu=.5+.5*Math.sin(t*5);
+ cl.forEach(c=>{const on=ST.emg&&c.emg,hex=on?c.col:sel===c?0x2a6fb0:0,it=on?.3+.9*pu:1;c.ms.forEach(o=>{if(o.material.emissive){o.material.emissive.setHex(hex);o.material.emissiveIntensity=it}})});
+ flows.forEach(f=>{const on=ST.air&&(f.id=='o2'?$('f_o2').checked:$('f_fan').checked);f.gr.visible=!!on;if(on)f.ar.forEach((c,i)=>{const u=(t*.07+i/f.ar.length)%1;c.position.copy(f.p.getPointAt(u));c.quaternion.setFromUnitVectors(UP,f.p.getTangentAt(u))})});
+ if(mv){Cam.position.lerp(gP,.08);O.target.lerp(gT,.08);if(Cam.position.distanceTo(gP)<.02)mv=0}
+ O.update();R.render(S,Cam);
+ dimL.forEach(d=>place(d[2],vc.set(...d[1]),ST.dims));
+ cl.forEach(c=>{if(ST.lbl){bb.setFromObject(c.g);bb.getCenter(vc)}place(c.el,vc,ST.lbl)})})(last);
+</script></body></html>
